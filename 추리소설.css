@@ -1,0 +1,210 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Pretendard', 'Malgun Gothic', sans-serif;
+  background-image: linear-gradient(rgba(10, 15, 28, 0.45), rgba(10, 15, 28, 0.65)),
+                    url("image/detective_image.png");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  color: #1e293b;
+  line-height: 1.75;
+}
+
+/* 상단 헤더 및 큰 메인 제목 */
+.detective-header {
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(6px);
+  color: #ffffff;
+  padding: 56px 20px 42px;
+  text-align: center;
+  border-bottom: 3px solid #d97706;
+}
+
+.detective-header h1 {
+  font-size: 2.8rem;
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin-bottom: 12px;
+  text-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+
+.detective-header p {
+  color: #cbd5e1;
+  font-size: 1.1rem;
+  margin-bottom: 24px;
+}
+
+.detective-nav a {
+  color: #94a3b8;
+  text-decoration: none;
+  margin: 0 16px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  padding-bottom: 6px;
+  transition: color 0.2s;
+}
+
+.detective-nav a:hover,
+.detective-nav a.active {
+  color: #fbbf24;
+  border-bottom: 3px solid #fbbf24;
+}
+
+/* 본문 컨테이너 (3열 배치를 위해 너비 확장) */
+.detective-container {
+  max-width: 1280px;
+  margin: 48px auto 70px;
+  padding: 0 24px;
+}
+
+.section-title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #f8fafc;
+  margin-bottom: 32px;
+  padding-left: 16px;
+  border-left: 6px solid #f59e0b;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+/* 작품 3개를 왼쪽 -> 오른쪽으로 나란히 배치하는 그리드 */
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  align-items: stretch;
+}
+
+/* 세로형 도서 카드 (표지 위 + 줄거리/감상평/구매링크 아래 배치) */
+.book-card {
+  display: flex;
+  flex-direction: column;
+  background: rgba(255, 255, 255, 0.94);
+  padding: 28px 24px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+  transition: transform 0.2s ease;
+}
+
+.book-card:hover {
+  transform: translateY(-6px);
+}
+
+/* 1) 책 이미지 영역 (가운데 정렬) */
+.book-cover {
+  margin: 0 auto 22px;
+}
+
+.book-cover img {
+  width: 190px;
+  height: 276px;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.25);
+  display: block;
+}
+
+/* 2) 줄거리 영역 */
+.info-box {
+  flex: 1;
+  margin-bottom: 18px;
+}
+
+.info-box h3 {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.series-badge {
+  font-size: 0.78rem;
+  background-color: #fef3c7;
+  color: #b45309;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-weight: 700;
+}
+
+.info-box h4 {
+  font-size: 1rem;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.info-box p {
+  font-size: 0.93rem;
+  color: #334155;
+  margin-bottom: 10px;
+  word-break: keep-all;
+}
+
+/* 3) 감상평 영역 */
+.review-box {
+  background-color: #f1f5f9;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border-left: 4px solid #d97706;
+  margin-bottom: 18px;
+}
+
+.review-box h4 {
+  font-size: 0.98rem;
+  color: #0f172a;
+  margin-bottom: 6px;
+}
+
+.review-box p {
+  font-size: 0.92rem;
+  color: #1e293b;
+  word-break: keep-all;
+}
+
+/* 4) YES24 구매 버튼 (하단 고정 및 꽉 찬 너비) */
+.link-box {
+  margin-top: auto;
+}
+
+.book-link {
+  display: block;
+  width: 100%;
+  text-align: center;
+  padding: 12px 18px;
+  background-color: #0080ff;
+  color: #ffffff;
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  transition: background-color 0.2s;
+}
+
+.book-link:hover {
+  background-color: #0066cc;
+}
+
+/* 태블릿 및 모바일 화면 대응 */
+@media (max-width: 1024px) {
+  .book-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .detective-header h1 {
+    font-size: 2rem;
+  }
+  .book-grid {
+    grid-template-columns: 1fr;
+  }
+}
