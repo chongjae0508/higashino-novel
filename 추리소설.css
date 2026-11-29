@@ -1,3 +1,8 @@
+:root {
+  --mouse-x: 50vw;
+  --mouse-y: 35vh;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -5,71 +10,150 @@
 }
 
 body {
-  font-family: 'Pretendard', 'Malgun Gothic', sans-serif;
-  background-image: linear-gradient(rgba(10, 15, 28, 0.45), rgba(10, 15, 28, 0.65)),
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+  background-color: #070a12;
+  background-image: linear-gradient(rgba(6, 9, 18, 0.68), rgba(6, 9, 18, 0.88)),
                     url("image/detective_image.png");
   background-size: cover;
   background-position: center;
   background-attachment: fixed;
-  color: #1e293b;
+  color: #e2e8f0;
   line-height: 1.75;
+  overflow-x: hidden;
 }
 
-/* 상단 헤더 및 큰 메인 제목 */
+/* 마우스 포인터 은은한 노란빛·황금빛 스포트라이트 */
+.spotlight-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+  background: radial-gradient(
+    circle 320px at var(--mouse-x) var(--mouse-y),
+    rgba(251, 191, 36, 0.14) 0%,
+    rgba(217, 119, 6, 0.05) 38%,
+    rgba(3, 5, 11, 0.5) 85%
+  );
+  transition: background 0.08s ease-out;
+}
+
+/* 은은한 안개 레이어 */
+.atmosphere-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+}
+
+.fog-drift {
+  position: absolute;
+  inset: -25%;
+  background:
+    radial-gradient(ellipse at 25% 30%, rgba(148, 163, 184, 0.06) 0%, transparent 55%),
+    radial-gradient(ellipse at 75% 70%, rgba(251, 191, 36, 0.05) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(15, 23, 42, 0.28) 0%, transparent 65%);
+  animation: fogMove 22s ease-in-out infinite alternate;
+}
+
+@keyframes fogMove {
+  0% {
+    transform: translate3d(-3%, -2%, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(3%, 2%, 0) scale(1.06);
+  }
+}
+
+/* 상단 헤더 영역 */
 .detective-header {
-  background: rgba(15, 23, 42, 0.88);
+  position: relative;
+  z-index: 5;
+  background: rgba(10, 15, 28, 0.9);
+  -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   color: #ffffff;
-  padding: 56px 20px 42px;
+  padding: 24px 24px 52px;
   text-align: center;
   border-bottom: 3px solid #d97706;
+}
+
+/* 상단 좌우 바 (← 메인 서재로 돌아가기 / CASE ARCHIVE 배지) */
+.header-top-bar {
+  max-width: 1280px;
+  margin: 0 auto 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  background: rgba(24, 33, 52, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  border-radius: 8px;
+  color: #e2e8f0;
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.back-btn:hover {
+  background: rgba(41, 53, 77, 0.95);
+  border-color: #fbbf24;
+  color: #fbbf24;
+  box-shadow: 0 0 16px rgba(251, 191, 36, 0.22);
+}
+
+.case-badge {
+  padding: 8px 18px;
+  background: rgba(217, 119, 6, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  border-radius: 999px;
+  color: #fbbf24;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.18);
+}
+
+/* 상단 영문 컬렉션 라벨 (빨간색 포인트) */
+.collection-label {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #ef4444;
+  letter-spacing: 3px;
+  margin-bottom: 10px;
 }
 
 .detective-header h1 {
   font-size: 2.8rem;
   font-weight: 800;
   letter-spacing: -1px;
-  margin-bottom: 12px;
-  text-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+  margin-bottom: 14px;
+  text-shadow: 0 4px 14px rgba(0, 0, 0, 0.7);
+  word-break: keep-all;
 }
 
 .detective-header p {
   color: #cbd5e1;
-  font-size: 1.1rem;
-  margin-bottom: 24px;
-}
-
-.detective-nav a {
-  color: #94a3b8;
-  text-decoration: none;
-  margin: 0 16px;
-  font-weight: 700;
-  font-size: 1.05rem;
-  padding-bottom: 6px;
-  transition: color 0.2s;
-}
-
-.detective-nav a:hover,
-.detective-nav a.active {
-  color: #fbbf24;
-  border-bottom: 3px solid #fbbf24;
+  font-size: 1.06rem;
+  word-break: keep-all;
 }
 
 /* 본문 컨테이너 (3열 배치를 위해 너비 확장) */
 .detective-container {
+  position: relative;
+  z-index: 5;
   max-width: 1280px;
   margin: 48px auto 70px;
   padding: 0 24px;
-}
-
-.section-title {
-  font-size: 1.75rem;
-  font-weight: 800;
-  color: #f8fafc;
-  margin-bottom: 32px;
-  padding-left: 16px;
-  border-left: 6px solid #f59e0b;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
 
 /* 작품 3개를 왼쪽 -> 오른쪽으로 나란히 배치하는 그리드 */
@@ -80,25 +164,56 @@ body {
   align-items: stretch;
 }
 
-/* 세로형 도서 카드 (표지 위 + 줄거리/감상평/구매링크 아래 배치) */
+/* 세로형 도서 카드 (다크 사건 파일 스타일) */
 .book-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  background: rgba(255, 255, 255, 0.94);
-  padding: 28px 24px;
+  background: linear-gradient(180deg, rgba(18, 25, 42, 0.96) 0%, rgba(10, 15, 28, 0.98) 100%);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  padding: 54px 24px 28px;
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
-  transition: transform 0.2s ease;
+  border: 1px solid rgba(251, 191, 36, 0.22);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.8);
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
 }
 
 .book-card:hover {
   transform: translateY(-6px);
+  border-color: rgba(251, 191, 36, 0.8);
+  box-shadow:
+    0 26px 54px rgba(0, 0, 0, 0.9),
+    0 0 24px rgba(251, 191, 36, 0.28),
+    inset 0 0 18px rgba(251, 191, 36, 0.06);
+}
+
+/* 카드 왼쪽 상단 FILE 01 ~ 03 배지 */
+.file-badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  background: rgba(7, 10, 18, 0.9);
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+  transition: border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.book-card:hover .file-badge {
+  border-color: rgba(251, 191, 36, 0.75);
+  color: #fbbf24;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.25);
 }
 
 /* 1) 책 이미지 영역 (가운데 정렬) */
 .book-cover {
-  margin: 0 auto 22px;
+  margin: 0 auto 24px;
 }
 
 .book-cover img {
@@ -106,8 +221,15 @@ body {
   height: 276px;
   object-fit: cover;
   border-radius: 8px;
-  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.25);
+  background-color: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.7);
   display: block;
+  transition: box-shadow 0.28s ease;
+}
+
+.book-card:hover .book-cover img {
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.8), 0 0 18px rgba(251, 191, 36, 0.2);
 }
 
 /* 2) 줄거리 영역 */
@@ -117,9 +239,9 @@ body {
 }
 
 .info-box h3 {
-  font-size: 1.45rem;
+  font-size: 1.42rem;
   font-weight: 800;
-  color: #0f172a;
+  color: #f8fafc;
   margin-bottom: 14px;
   display: flex;
   align-items: center;
@@ -128,9 +250,10 @@ body {
 }
 
 .series-badge {
-  font-size: 0.78rem;
-  background-color: #fef3c7;
-  color: #b45309;
+  font-size: 0.76rem;
+  background-color: rgba(217, 119, 6, 0.2);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.38);
   padding: 3px 10px;
   border-radius: 20px;
   font-weight: 700;
@@ -138,35 +261,35 @@ body {
 
 .info-box h4 {
   font-size: 1rem;
-  color: #0f172a;
+  color: #fbbf24;
   margin-bottom: 8px;
 }
 
 .info-box p {
   font-size: 0.93rem;
-  color: #334155;
+  color: #cbd5e1;
   margin-bottom: 10px;
   word-break: keep-all;
 }
 
 /* 3) 감상평 영역 */
 .review-box {
-  background-color: #f1f5f9;
+  background-color: rgba(24, 33, 52, 0.8);
   padding: 14px 16px;
   border-radius: 10px;
-  border-left: 4px solid #d97706;
+  border-left: 4px solid #f59e0b;
   margin-bottom: 18px;
 }
 
 .review-box h4 {
   font-size: 0.98rem;
-  color: #0f172a;
+  color: #f8fafc;
   margin-bottom: 6px;
 }
 
 .review-box p {
   font-size: 0.92rem;
-  color: #1e293b;
+  color: #e2e8f0;
   word-break: keep-all;
 }
 
@@ -180,17 +303,18 @@ body {
   width: 100%;
   text-align: center;
   padding: 12px 18px;
-  background-color: #0080ff;
+  background-color: #d97706;
   color: #ffffff;
   text-decoration: none;
   border-radius: 8px;
   font-size: 0.95rem;
   font-weight: 700;
-  transition: background-color 0.2s;
+  transition: background-color 0.2s, box-shadow 0.2s;
 }
 
 .book-link:hover {
-  background-color: #0066cc;
+  background-color: #b45309;
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.4);
 }
 
 /* 태블릿 및 모바일 화면 대응 */
@@ -201,8 +325,22 @@ body {
 }
 
 @media (max-width: 720px) {
+  body {
+    background-attachment: scroll;
+  }
+  .spotlight-overlay {
+    display: none;
+  }
+  .header-top-bar {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+  .back-btn {
+    justify-content: center;
+  }
   .detective-header h1 {
-    font-size: 2rem;
+    font-size: 2.1rem;
   }
   .book-grid {
     grid-template-columns: 1fr;
