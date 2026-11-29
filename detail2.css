@@ -347,3 +347,15 @@ body {
     0 22px 44px rgba(0, 0, 0, 0.78),
     0 0 24px rgba(212, 175, 55, 0.14);
 }
+@keyframes subtlePulse {
+  0%, 100% {
+    box-shadow: 0 0 0 rgba(212, 175, 55, 0);
+  }
+  50% {
+    box-shadow: 0 0 12px rgba(212, 175, 55, 0.35);
+  }
+}
+
+.case-badge {
+  animation: subtlePulse 3.2s infinite ease-in-out;
+}
