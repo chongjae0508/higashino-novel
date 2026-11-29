@@ -359,3 +359,22 @@ body {
 .case-badge {
   animation: subtlePulse 3.2s infinite ease-in-out;
 }
+.book-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.12) 48%,
+    rgba(212, 175, 55, 0.16) 52%,
+    transparent 80%
+  );
+  transform: translateX(-130%);
+  transition: transform 0.75s ease;
+  pointer-events: none;
+}
+
+.book-card:hover .book-cover::after {
+  transform: translateX(130%);
+}
