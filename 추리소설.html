@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>히가시노 게이고 추천 - 추리소설 편</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --mouse-x: 50vw;
+      --mouse-y: 35vh;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background-color: #070a12;
+      background-image: linear-gradient(rgba(6, 9, 18, 0.68), rgba(6, 9, 18, 0.88)),
+                        url("image/detective_image.png");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: #e2e8f0;
+      line-height: 1.75;
+      overflow-x: hidden;
+    }
+
+    /* 마우스 포인터 은은한 노란빛·황금빛 스포트라이트 */
+    .spotlight-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      background: radial-gradient(
+        circle 320px at var(--mouse-x) var(--mouse-y),
+        rgba(251, 191, 36, 0.14) 0%,
+        rgba(217, 119, 6, 0.05) 38%,
+        rgba(3, 5, 11, 0.5) 85%
+      );
+      transition: background 0.08s ease-out;
+    }
+
+    /* 은은한 안개 레이어 */
+    .atmosphere-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .fog-drift {
+      position: absolute;
+      inset: -25%;
+      background:
+        radial-gradient(ellipse at 25% 30%, rgba(148, 163, 184, 0.06) 0%, transparent 55%),
+        radial-gradient(ellipse at 75% 70%, rgba(251, 191, 36, 0.05) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, rgba(15, 23, 42, 0.28) 0%, transparent 65%);
+      animation: fogMove 22s ease-in-out infinite alternate;
+    }
+
+    @keyframes fogMove {
+      0% {
+        transform: translate3d(-3%, -2%, 0) scale(1);
+      }
+      100% {
+        transform: translate3d(3%, 2%, 0) scale(1.06);
+      }
+    }
+
+    /* 상단 헤더 영역 */
+    .detective-header {
+      position: relative;
+      z-index: 5;
+      background: rgba(10, 15, 28, 0.9);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      color: #ffffff;
+      padding: 24px 24px 52px;
+      text-align: center;
+      border-bottom: 3px solid #d97706;
+    }
+
+    /* 상단 좌우 바 (← 메인 서재로 돌아가기 / CASE ARCHIVE 배지) */
+    .header-top-bar {
+      max-width: 1280px;
+      margin: 0 auto 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      background: rgba(24, 33, 52, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      border-radius: 8px;
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .back-btn:hover {
+      background: rgba(41, 53, 77, 0.95);
+      border-color: #fbbf24;
+      color: #fbbf24;
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.22);
+    }
+
+    .case-badge {
+      padding: 8px 18px;
+      background: rgba(217, 119, 6, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      border-radius: 999px;
+      color: #fbbf24;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.18);
+    }
+
+    /* 상단 영문 컬렉션 라벨 (빨간색 포인트) */
+    .collection-label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #ef4444;
+      letter-spacing: 3px;
+      margin-bottom: 10px;
+    }
+
+    .detective-header h1 {
+      font-size: 2.8rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 14px;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.7);
+      word-break: keep-all;
+    }
+
+    .detective-header p {
+      color: #cbd5e1;
+      font-size: 1.06rem;
+      word-break: keep-all;
+    }
+
+    /* 본문 컨테이너 (3열 배치를 위해 너비 확장) */
+    .detective-container {
+      position: relative;
+      z-index: 5;
+      max-width: 1280px;
+      margin: 48px auto 70px;
+      padding: 0 24px;
+    }
+
+    /* 작품 3개를 왼쪽 -> 오른쪽으로 나란히 배치하는 그리드 */
+    .book-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    /* 세로형 도서 카드 (다크 사건 파일 스타일) */
+    .book-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, rgba(18, 25, 42, 0.96) 0%, rgba(10, 15, 28, 0.98) 100%);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      padding: 54px 24px 28px;
+      border-radius: 16px;
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.8);
+      transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .book-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(251, 191, 36, 0.8);
+      box-shadow:
+        0 26px 54px rgba(0, 0, 0, 0.9),
+        0 0 24px rgba(251, 191, 36, 0.28),
+        inset 0 0 18px rgba(251, 191, 36, 0.06);
+    }
+
+    /* 카드 왼쪽 상단 FILE 01 ~ 03 배지 */
+    .file-badge {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      background: rgba(7, 10, 18, 0.9);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 5px 12px;
+      border-radius: 6px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+      transition: border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .book-card:hover .file-badge {
+      border-color: rgba(251, 191, 36, 0.75);
+      color: #fbbf24;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.25);
+    }
+
+    /* 1) 책 이미지 영역 (가운데 정렬) */
+    .book-cover {
+      margin: 0 auto 24px;
+    }
+
+    .book-cover img {
+      width: 190px;
+      height: 276px;
+      object-fit: cover;
+      border-radius: 8px;
+      background-color: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.7);
+      display: block;
+      transition: box-shadow 0.28s ease;
+    }
+
+    .book-card:hover .book-cover img {
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.8), 0 0 18px rgba(251, 191, 36, 0.2);
+    }
+
+    /* 2) 줄거리 영역 */
+    .info-box {
+      flex: 1;
+      margin-bottom: 18px;
+    }
+
+    .info-box h3 {
+      font-size: 1.42rem;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .series-badge {
+      font-size: 0.76rem;
+      background-color: rgba(217, 119, 6, 0.2);
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 700;
+    }
+
+    .info-box h4 {
+      font-size: 1rem;
+      color: #fbbf24;
+      margin-bottom: 8px;
+    }
+
+    .info-box p {
+      font-size: 0.93rem;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+      word-break: keep-all;
+    }
+
+    /* 3) 감상평 영역 */
+    .review-box {
+      background-color: rgba(24, 33, 52, 0.8);
+      padding: 14px 16px;
+      border-radius: 10px;
+      border-left: 4px solid #f59e0b;
+      margin-bottom: 18px;
+    }
+
+    .review-box h4 {
+      font-size: 0.98rem;
+      color: #f8fafc;
+      margin-bottom: 6px;
+    }
+
+    .review-box p {
+      font-size: 0.92rem;
+      color: #e2e8f0;
+      word-break: keep-all;
+    }
+
+    /* 4) YES24 구매 버튼 (하단 고정 및 꽉 찬 너비) */
+    .link-box {
+      margin-top: auto;
+    }
+
+    .book-link {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 12px 18px;
+      background-color: #d97706;
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      transition: background-color 0.2s, box-shadow 0.2s;
+    }
+
+    .book-link:hover {
+      background-color: #b45309;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.4);
+    }
+
+    /* 태블릿 및 모바일 화면 대응 */
+    @media (max-width: 1024px) {
+      .book-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 720px) {
+      body {
+        background-attachment: scroll;
+      }
+      .spotlight-overlay {
+        display: none;
+      }
+      .header-top-bar {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+      }
+      .back-btn {
+        justify-content: center;
+      }
+      .detective-header h1 {
+        font-size: 2.1rem;
+      }
+      .book-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 은은한 안개 레이어 -->
+  <div class="atmosphere-layer" aria-hidden="true">
+    <div class="fog-drift"></div>
+  </div>
+
+  <!-- 마우스 포인터 은은한 노란빛·황금빛 스포트라이트 레이어 -->
+  <div class="spotlight-overlay" aria-hidden="true"></div>
+
+  <header class="detective-header">
+    <div class="header-top-bar">
+      <a href="index.html" class="back-btn">← 메인 서재로 돌아가기</a>
+      <span class="case-badge">CASE ARCHIVE #02 · DETECTIVE</span>
+    </div>
+
+    <span class="collection-label">HIGASHINO KEIGO COLLECTION</span>
+    <h1>추리 소설관</h1>
+    <p>『용의자 X의 헌신』, 『기린의 날개』, 『살인의 문 1』 - 세 가지 작품으로 바라보는 히가시노 게이고 작가의 긴장감이 끊이지 않는 추리 소설</p>
+  </header>
+
+  <main class="detective-container">
+
+    <!-- 3열 가로 배치 묶음 시작 -->
+    <div class="book-grid">
+
+      <!-- 1. 용의자 X의 헌신 -->
+      <article class="book-card">
+        <span class="file-badge">FILE 01</span>
+
+        <div class="book-cover">
+          <img src="https://image.yes24.com/goods/45353675/L" alt="용의자 X의 헌신 책 표지" loading="lazy">
+        </div>
+
+        <div class="info-box">
+          <h3>1. 용의자 X의 헌신 <span class="series-badge">갈릴레오 시리즈</span></h3>
+          <h4>📖 줄거리</h4>
+          <p>도쿄 에도가와 인근 한 연립 주택에서 중년 남자가 모녀에 의해 살해된다. 숨진 남자는 여자의 이혼한 두 번째 남편 도가시. 돈을 갈취하기 위해 찾아와 폭력을 휘두르는 그를 모녀가 우발적으로 목 졸라 살해한 것. 여자의 이름은 하나오카 야스코. 한때 술집 호스티스였으나 지금은 도시락 가게에서 일하면서, 첫 남편과의 사이에 낳은 딸 미사토를 키우고 있다.</p>
+          <p>우연히 사건을 눈치채게 된 옆집 사는 고등학교 수학교사 이시가미가 그녀를 돕겠다고 나선다. 궁지에 빠진 야스코는 그의 제의를 받아들이고, 이전부터 마음속으로 야스코를 깊이 사모해 왔던 이시가미는 완전범죄 만들기에 나서게 된다. 대학 시절 백 년에 한번 나올까 말까 한 천재라는 소리를 듣던 그는 빈틈없는 알리바이를 만들고, 경찰 심문에 대응하는 요령까지 모녀에게 세세히 지시하여 경찰의 수사를 혼선에 빠뜨린다.</p>
+        </div>
+
+        <div class="review-box">
+          <h4>✍️ 감상평</h4>
+          <p>범인을 미리 알고 시작하는 도서인데도 마지막 페이지를 넘길 때까지 긴장감이 전혀 떨어지지 않았다. 결말의 반전과 애절함이 압도적으로 큰 여운을 불러일으킨다.</p>
+        </div>
+
+        <div class="link-box">
+          <a href="https://www.yes24.com/Product/Search?domain=BOOK&query=%EC%9A%A9%EC%9D%98%EC%9E%90+X%EC%9D%98+%ED%97%8C%EC%8B%A0+%ED%9E%88%EA%B0%80%EC%8B%9C%EB%85%B8+%EA%B2%8C%EC%9D%B4%EA%B3%A0" target="_blank" rel="noopener noreferrer" class="book-link">
+            YES24에서 도서 보기 →
+          </a>
+        </div>
+      </article>
+
+      <!-- 2. 기린의 날개 -->
+      <article class="book-card">
+        <span class="file-badge">FILE 02</span>
+
+        <div class="book-cover">
+          <img src="https://image.yes24.com/goods/35424034/XL" alt="기린의 날개 책 표지" loading="lazy">
+        </div>
+
+        <div class="info-box">
+          <h3>2. 기린의 날개 <span class="series-badge">가가 형사 시리즈</span></h3>
+          <h4>📖 줄거리</h4>
+          <p>어느 늦가을 밤, 도쿄 니혼바시 다리에서 중년 남성 아오야기 다케아키가 가슴을 칼에 찔린 채 기린 조각상을 향해 기도하는 자세로 쓰러져 숨진다. 두 시간 뒤 사건 현장 인근에서 불심 검문을 피해 달아나다 트럭에 치여 의식불명이 된 청년 야시마의 소지품에서 피해자의 지갑이 발견되고, 산재 은폐로 해고당한 원한에 의한 범행으로 수사가 좁혀진다.</p>
+          <p>그러나 용의자의 알리바이가 뒤늦게 확인되면서 수사는 원점으로 돌아간다. 가가 교이치로 형사는 끈질긴 탐문 끝에 피해자가 생전에 니혼바시 일대 신사를 돌며 종이학을 바치고 누군가를 위한 속죄의 기도를 해왔다는 사실을 밝혀내며, 날개 달린 기린 조각상에 얽힌 충격적인 진실에 다가간다.</p>
+        </div>
+
+        <div class="review-box">
+          <h4>✍️ 감상평</h4>
+          <p>사건의 트릭을 푸는 과정만큼이나 피해자와 가해자 가족들의 숨겨진 사연이 깊은 여운을 남기는 작품이라 생각된다. 가가 형사 특유의 인간미 넘치는 수사가 돋보인다.</p>
+        </div>
+
+        <div class="link-box">
+          <a href="https://www.yes24.com/Product/Search?domain=BOOK&query=%EA%B8%B0%EB%A6%B0%EC%9D%98+%EB%82%A0%EA%B0%9C+%ED%9E%88%EA%B0%80%EC%8B%9C%EB%85%B8+%EA%B2%8C%EC%9D%B4%EA%B3%A0" target="_blank" rel="noopener noreferrer" class="book-link">
+            YES24에서 도서 보기 →
+          </a>
+        </div>
+      </article>
+
+      <!-- 3. 살인의 문 1 -->
+      <article class="book-card">
+        <span class="file-badge">FILE 03</span>
+
+        <div class="book-cover">
+          <img src="https://image.yes24.com/goods/63811314/XL" alt="살인의 문 1 책 표지" loading="lazy">
+        </div>
+
+        <div class="info-box">
+          <h3>3. 살인의 문 1 <span class="series-badge">장편 서스펜스</span></h3>
+          <h4>📖 줄거리</h4>
+          <p>유복한 치과 의사의 아들로 태어난 다지마 가즈유키와 가난한 두부 가게 아들 구라모치 오사무. 소꿉친구인 두 소년은 가정 형편만큼이나 성격도 대조적이다. 어려움 없이 자란 다지마는 우유부단하고 내성적인 반면 구라모치는 삐딱하지만 세상 물정에 밝고 말재주도 뛰어나다.</p>
+          <p>다지마는 초등학교 5학년 때 같은 반 친구로 구라모치를 만난 이후 점차 걷잡을 수 없는 불행과 어둠의 나락에 빠져든다. 그리고 그때마다 주변에 구라모치의 불길한 그림자가 어른거리는 것을 느낀다. 번번이 구라모치에게 이용당하면서 피폐해질 대로 피폐해진 다지마는 마음속으로 구라모치에 대한 증오와 살의(殺意)를 키워 가지만 결행에 이르지 못 한 채 끔찍한 악연(惡緣)이 계속 이어진다.</p>
+        </div>
+
+        <div class="review-box">
+          <h4>✍️ 감상평</h4>
+          <p>사람이 살의를 품고 행동으로 옮기기까지의 심리 묘사가 소름 돋을 정도로 치밀하다. 1권을 읽고 나면 2권을 바로 집어 들 수밖에 없는 흡입력이 있다.</p>
+        </div>
+
+        <div class="link-box">
+          <a href="https://www.yes24.com/Product/Search?domain=BOOK&query=%EC%82%B4%EC%9D%B8%EC%9D%98+%EB%AC%B8+1+%ED%9E%88%EA%B0%80%EC%8B%9C%EB%85%B8+%EA%B2%8C%EC%9D%B4%EA%B3%A0" target="_blank" rel="noopener noreferrer" class="book-link">
+            YES24에서 도서 보기 →
+          </a>
+        </div>
+      </article>
+
+    </div>
+    <!-- 3열 가로 배치 묶음 끝 -->
+
+  </main>
+
+  <script>
+    // 마우스 포인터 황금빛 스포트라이트 좌표
+    document.addEventListener('mousemove', function(e) {
+      document.documentElement.style.setProperty('--mouse-x', e.clientX + 'px');
+      document.documentElement.style.setProperty('--mouse-y', e.clientY + 'px');
+    });
+  </script>
+
+</body>
+</html>
