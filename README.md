@@ -1,4 +1,4 @@
-# higashino-novel# 히가시노 게이고 추리소설 웹페이지 (`higashino-novel`)
+# higashino-novel # 히가시노 게이고 추리소설 웹페이지 (`higashino-novel`)
 
 - **배포 주소:** https://chongjae0508.github.io/higashino-novel/
 
